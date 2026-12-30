@@ -15,7 +15,8 @@ import android.net.wifi.WifiInfo
 import kotlin.concurrent.thread
 
 /**
- * Runs only while a routine uses a Wi-Fi network: Android only reports Wi-Fi
+ * Keeps Routines in the foreground while any routine is enabled. Android ignores
+ * volume and sound mode changes from background apps, and only reports Wi-Fi
  * connects and disconnects to apps that keep running.
  */
 class Monitor : Service() {
@@ -26,11 +27,12 @@ class Monitor : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Watching Wi-Fi for routines", NotificationManager.IMPORTANCE_MIN),
+            NotificationChannel(CHANNEL, "Routines service", NotificationManager.IMPORTANCE_MIN),
         )
         val notification = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Watching Wi-Fi for routines")
+            .setContentTitle("Routines is ready")
+            .setContentText("Lets routines change sound and volume. You can hide this in notification settings.")
             .build()
         startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         running = true
@@ -74,16 +76,14 @@ class Monitor : Service() {
     }
 
     companion object {
-        private const val CHANNEL = "monitor"
+        private const val CHANNEL = "service"
 
         @Volatile var lastSsid: String? = null
         @Volatile private var running = false
 
-        /** Starts the service if any enabled routine needs Wi-Fi, stops it otherwise. */
+        /** Starts the service if any routine is enabled, stops it otherwise. */
         fun sync(context: Context) {
-            val needed = Store.get(context).routines.any { r ->
-                r.enabled && r.conditions.any { it is Condition.Wifi }
-            }
+            val needed = Store.get(context).routines.any { it.enabled }
             val intent = Intent(context, Monitor::class.java)
             if (needed && !running) {
                 running = runCatching { context.startForegroundService(intent) }.isSuccess

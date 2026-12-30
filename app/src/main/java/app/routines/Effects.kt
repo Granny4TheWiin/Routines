@@ -37,8 +37,9 @@ object Effects {
             is Action.ScreenTimeout -> Saved.ScreenTimeout(
                 Settings.System.getInt(cr, Settings.System.SCREEN_OFF_TIMEOUT, 30_000),
             )
-            is Action.NightLight -> Saved.SecureInt(NIGHT_LIGHT, Settings.Secure.getInt(cr, NIGHT_LIGHT, 0))
-            is Action.ExtraDim -> Saved.SecureInt(EXTRA_DIM, Settings.Secure.getInt(cr, EXTRA_DIM, 0))
+            // Android may refuse to let apps read these; then assume they were off.
+            is Action.NightLight -> Saved.SecureInt(NIGHT_LIGHT, readSecure(cr, NIGHT_LIGHT))
+            is Action.ExtraDim -> Saved.SecureInt(EXTRA_DIM, readSecure(cr, EXTRA_DIM))
         }
     }
 
@@ -98,6 +99,9 @@ object Effects {
             is Saved.SecureInt -> Settings.Secure.putInt(cr, saved.key, saved.value)
         }
     }
+
+    private fun readSecure(cr: android.content.ContentResolver, key: String): Int =
+        runCatching { Settings.Secure.getInt(cr, key, 0) }.getOrDefault(0)
 
     /** Slider percent to the 1..255 setting, using the same curve as the system slider. */
     private fun brightnessValue(percent: Int): Int {

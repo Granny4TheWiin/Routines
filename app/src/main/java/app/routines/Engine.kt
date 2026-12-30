@@ -37,6 +37,8 @@ object Engine {
     @Synchronized
     fun start(context: Context, routine: Routine) {
         if (routine.id in Store.get(context).running) return
+        Monitor.sync(context)
+        Problems.check(context, routine, routine.actions)
         val saved = routine.actions.mapNotNull { a ->
             runCatching { Effects.capture(context, a) }.onFailure { Log.w(TAG, "capture $a", it) }.getOrNull()
         }
@@ -57,6 +59,7 @@ object Engine {
                 runCatching { Effects.restore(context, s) }.onFailure { Log.w(TAG, "restore $s", it) }
             }
         }
+        routine?.let { Problems.check(context, it, it.endActions) }
         routine?.endActions?.forEach { a ->
             runCatching { Effects.apply(context, a) }.onFailure { Log.w(TAG, "end action $a", it) }
         }

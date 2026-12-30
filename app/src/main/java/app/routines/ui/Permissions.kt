@@ -16,7 +16,7 @@ enum class SpecialPermission(val title: String, val reason: String) {
     ),
     DND_ACCESS(
         "Do Not Disturb access",
-        "Routines needs Do Not Disturb access to change Do Not Disturb, mute the phone or change volumes.",
+        "Routines needs Do Not Disturb access to turn on Do Not Disturb or mute the phone.",
     ),
     SECURE_SETTINGS(
         "Secure settings access",
@@ -41,7 +41,8 @@ enum class SpecialPermission(val title: String, val reason: String) {
 fun Action.neededPermissions(): List<SpecialPermission> = when (this) {
     is Action.ClockAlarm -> emptyList()
     is Action.Brightness, is Action.Sound, is Action.ScreenTimeout -> listOf(SpecialPermission.WRITE_SETTINGS)
-    is Action.DoNotDisturb, is Action.Volume -> listOf(SpecialPermission.DND_ACCESS)
+    is Action.DoNotDisturb -> listOf(SpecialPermission.DND_ACCESS)
+    is Action.Volume -> emptyList()
     is Action.RingerMode -> if (mode == Ringer.MUTE) listOf(SpecialPermission.DND_ACCESS) else emptyList()
     is Action.NightLight, is Action.ExtraDim -> listOf(SpecialPermission.SECURE_SETTINGS)
 }
