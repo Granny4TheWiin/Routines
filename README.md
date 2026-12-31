@@ -2,6 +2,14 @@
 
 Samsung-style routines for GrapheneOS and other Android 12+ phones. No internet permission, no tracking.
 
+<p>
+  <img src="screenshots/routines-list.jpg" width="180" alt="Routines list">
+  <img src="screenshots/routine-add.jpg" width="180" alt="Adding a routine">
+  <img src="screenshots/routine-if-options.jpg" width="180" alt="If options">
+  <img src="screenshots/routines-tile-panel.jpg" width="180" alt="Quick settings tile panel">
+  <img src="screenshots/quick-settings.jpg" width="180" alt="Routines quick settings tile">
+</p>
+
 ## How it works
 
 Each routine has an **If** and a **Then**. When all the If conditions are true, the routine starts. When one stops being true, the routine ends and undoes its changes (optional), then runs any end actions.
